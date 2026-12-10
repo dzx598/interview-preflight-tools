@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切屏检测测试工具：在线检测窗口失焦与切屏 - 胜面 AI</title>
+<meta name="description" content="免费在线切屏检测测试工具：实时记录窗口失焦、切换标签页、退出全屏等事件，模拟在线笔试的防切屏监控，考前自测你的操作会不会被记为切屏。">
+<link rel="canonical" href="https://winoffer.top/tools/focus-monitor.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<style>
+  body { margin: 0; font: 14px/1.6 system-ui, "Microsoft YaHei", sans-serif; background: #0f172a; color: #e2e8f0; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  header a { color: #e2e8f0; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  header a.home { font-weight: 400; color: #93c5fd; font-size: 13px; }
+  header img { width: 24px; height: 24px; border-radius: 6px; }
+  footer { margin-top: 24px; color: #64748b; font-size: 12px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.hint { margin: 0 0 16px; color: #94a3b8; }
+  #verdict { padding: 14px 16px; border-radius: 10px; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  #verdict.ok { background: #064e3b; color: #6ee7b7; }
+  #verdict.bad { background: #7f1d1d; color: #fecaca; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .card { background: #1e293b; border-radius: 10px; padding: 10px 12px; }
+  .card b { display: block; font-size: 24px; }
+  .card span { color: #94a3b8; font-size: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  button, input, textarea { font: inherit; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: inherit; padding: 6px 12px; }
+  button { cursor: pointer; }
+  button:hover { background: #334155; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 60px; }
+  #log { background: #020617; border-radius: 10px; padding: 10px 12px; height: 300px; overflow: auto; font: 12px/1.7 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  #log .bad { color: #fca5a5; }
+  #log .ok { color: #86efac; }
+  #log .info { color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="/"><img src="/logo.png" alt="胜面 AI"><span>胜面 AI</span></a>
+    <a class="home" href="/">返回官网 →</a>
+  </header>
+  <h1>切屏检测测试工具</h1>
+  <p class="hint">本页模拟在线笔试的防切屏监控。先点一下页面让它获得焦点并点「清零」，然后照常操作其他窗口或工具（例如点击胜面 AI 悬浮窗的按钮、滚动、拖动），再回来看这里有没有被记录。所有检测都在浏览器本地完成，不上传任何数据。</p>
+
+  <div id="verdict" class="ok">未检测到失焦或切屏</div>
+
+  <div class="grid">
+    <div class="card"><b id="c-blur">0</b><span>窗口失焦 (window blur)</span></div>
+    <div class="card"><b id="c-hidden">0</b><span>页面隐藏 (visibilitychange)</span></div>
+    <div class="card"><b id="c-poll">0</b><span>轮询发现无焦点 (hasFocus)</span></div>
+    <div class="card"><b id="c-leave">0</b><span>鼠标移出页面</span></div>
+    <div class="card"><b id="c-resize">0</b><span>窗口尺寸变化</span></div>
+    <div class="card"><b id="c-fs">0</b><span>退出全屏</span></div>
+  </div>
+
+  <div class="row">
+    <button id="reset">清零</button>
+    <button id="fullscreen">进入全屏（部分笔试要求）</button>
+    <button id="copy">复制日志</button>
+    <span id="state" style="align-self:center;color:#94a3b8"></span>
+  </div>
+
+  <!-- A field to check that keyboard input still reaches the page while the HUD is being clicked -->
+  <textarea id="typing" placeholder="在这里打字：点击悬浮窗按钮后继续敲键盘，字应该还落在这里"></textarea>
+
+  <h2 style="font-size:15px;margin:16px 0 8px">事件日志</h2>
+  <div id="log"></div>
+  <footer>不同笔试平台的检测方式不完全相同，本工具覆盖常见的几种，结果仅供自测参考。</footer>
+</main>
+
+<script>
+// Counters exposed on window so an automated test can read them: window.__focusMonitor
+const counts = { blur: 0, hidden: 0, poll: 0, leave: 0, resize: 0, fs: 0 };
+const events = [];
+window.__focusMonitor = { counts, events };
+
+const $ = (id) => document.getElementById(id);
+const logEl = $('log');
+
+function stamp() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+}
+
+function log(text, cls) {
+  events.push({ t: Date.now(), text });
+  const line = document.createElement('div');
+  line.className = cls || 'info';
+  line.textContent = stamp() + '  ' + text;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function render() {
+  for (const key of Object.keys(counts)) $('c-' + key).textContent = counts[key];
+  // Mouse leaving the page and resizes are informational; the rest are what exam pages punish
+  const violations = counts.blur + counts.hidden + counts.poll + counts.fs;
+  const verdict = $('verdict');
+  verdict.className = violations ? 'bad' : 'ok';
+  verdict.textContent = violations
+    ? '检测到 ' + violations + ' 次失焦 / 切屏'
+    : '未检测到失焦或切屏';
+  $('state').textContent =
+    '当前：' + (document.hasFocus() ? '有焦点' : '无焦点') + ' / ' + document.visibilityState;
+}
+
+function hit(key, text) {
+  counts[key]++;
+  log(text, 'bad');
+  render();
+}
+
+window.addEventListener('blur', () => hit('blur', 'window blur：窗口失去焦点'));
+window.addEventListener('focus', () => { log('window focus：窗口重新获得焦点', 'ok'); render(); });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') hit('hidden', 'visibilitychange：页面被隐藏（切换标签页或最小化）');
+  else { log('visibilitychange：页面重新可见', 'ok'); render(); }
+});
+
+window.addEventListener('pagehide', () => log('pagehide：页面被卸载或进入后台缓存'));
+
+// Some exam pages do not trust the blur event and poll document.hasFocus() instead
+let hadFocus = document.hasFocus();
+setInterval(() => {
+  const has = document.hasFocus();
+  if (hadFocus && !has) hit('poll', '轮询：document.hasFocus() 变为 false');
+  hadFocus = has;
+  render();
+}, 200);
+
+document.documentElement.addEventListener('mouseleave', () => {
+  counts.leave++;
+  log('mouseleave：鼠标移出页面（移到悬浮窗上也会触发，属于提示项）');
+  render();
+});
+
+window.addEventListener('resize', () => {
+  counts.resize++;
+  log('resize：窗口尺寸 ' + window.innerWidth + '×' + window.innerHeight);
+  render();
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) { log('进入全屏', 'ok'); render(); }
+  else hit('fs', 'fullscreenchange：退出全屏');
+});
+
+$('reset').addEventListener('click', () => {
+  for (const key of Object.keys(counts)) counts[key] = 0;
+  events.length = 0;
+  logEl.textContent = '';
+  hadFocus = document.hasFocus();
+  log('已清零，开始监控', 'ok');
+  render();
+});
+
+$('fullscreen').addEventListener('click', () => document.documentElement.requestFullscreen?.());
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(logEl.innerText);
+    log('日志已复制到剪贴板', 'ok');
+  } catch {
+    log('复制失败，请手动选择日志内容');
+  }
+});
+
+log('监控已启动', 'ok');
+render();
+</script>
+</body>
+</html>

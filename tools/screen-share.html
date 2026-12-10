@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线屏幕共享与隐身检测工具：面试前验证共享画面与悬浮窗防录屏 - 胜面AI</title>
+<meta name="description" content="免费在线屏幕共享检测工具：调用浏览器原生 getDisplayMedia 实时预览对方视角的屏幕/窗口画面、检测分辨率与共享源类型，支持本地定格抓拍，面试前 10 秒自测腾讯会议/Zoom 共享屏幕及悬浮窗隐身效果，纯本地运行不上传任何画面。">
+<meta name="keywords" content="屏幕共享检测, 在线共享屏幕测试, 防录屏隐身测试, 腾讯会议共享屏幕测试, getDisplayMedia测试, 面试隐身自测工具, 胜面AI">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://winoffer.top/tools/screen-share.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://winoffer.top/tools/screen-share.html">
+<meta property="og:title" content="在线屏幕共享与隐身检测工具：面试前自测共享画面 - 胜面AI">
+<meta property="og:description" content="免安装免费在线屏幕共享自测：实时预览屏幕/窗口共享画面、查看分辨率与帧率、定格验证悬浮窗对共享屏幕不可见，所有画面仅在浏览器本地处理。">
+<meta property="og:image" content="https://winoffer.top/logo.png">
+<meta property="og:site_name" content="胜面AI">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "胜面AI 在线屏幕共享与隐身检测工具",
+    "url": "https://winoffer.top/tools/screen-share.html",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web, Windows, macOS",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "description": "免费在线屏幕共享检测工具，调用浏览器 getDisplayMedia 本地预览本机屏幕或窗口，用于视频面试前自测屏幕共享权限、分辨率以及桌面隐身悬浮窗效果。"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "胜面AI首页", "item": "https://winoffer.top/" },
+      { "@type": "ListItem", "position": 2, "name": "在线屏幕共享检测工具", "item": "https://winoffer.top/tools/screen-share.html" }
+    ]
+  }
+]
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.65 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #0f172a; color: #e2e8f0; }
+  a { color: #f59e0b; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+  header a.brand { color: #f8fafc; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+  header a.brand img { width: 24px; height: 24px; border-radius: 6px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
+  .nav a { color: #94a3b8; }
+  h1 { font-size: 24px; margin: 0 0 6px; color: #f8fafc; }
+  p.hint { margin: 0 0 18px; color: #94a3b8; }
+  .status { padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 16px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+  .status.ok { background: #064e3b; color: #6ee7b7; border-color: #059669; }
+  .status.warn { background: #78350f; color: #fde68a; border-color: #d97706; }
+  .status.bad { background: #7f1d1d; color: #fecaca; border-color: #dc2626; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; padding: 8px 14px; cursor: pointer; font-weight: 600; transition: background .15s, border-color .15s; }
+  button:hover:not(:disabled) { background: #334155; }
+  button.primary { background: #f59e0b; color: #090c13; border-color: #f59e0b; }
+  button.primary:hover:not(:disabled) { background: #fbbf24; border-color: #fbbf24; }
+  button.danger { background: #991b1b; color: #fee2e2; border-color: #b91c1c; }
+  button.danger:hover:not(:disabled) { background: #b91c1c; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .stage-wrap { position: relative; background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  .stage {
+    position: relative;
+    min-height: 320px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed #334155;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(30, 41, 59, 0.55),
+      rgba(30, 41, 59, 0.55) 12px,
+      rgba(15, 23, 42, 0.7) 12px,
+      rgba(15, 23, 42, 0.7) 24px
+    );
+  }
+  .stage.active { border-style: solid; border-color: #10b981; background: #000; }
+  .placeholder { text-align: center; padding: 28px 20px; color: #94a3b8; max-width: 460px; }
+  .placeholder strong { display: block; font-size: 16px; color: #e2e8f0; margin-bottom: 6px; }
+  .placeholder small { display: block; font-size: 12px; color: #64748b; }
+  video#preview { width: 100%; max-height: 520px; display: none; object-fit: contain; background: #000; border-radius: 8px; }
+  .stage.active video#preview { display: block; }
+  .stage.active .placeholder { display: none; }
+  .live-badge {
+    display: none;
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(2, 6, 23, 0.82);
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    color: #6ee7b7;
+    font-size: 12px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .stage.active .live-badge { display: inline-flex; }
+  .meta-line { margin-top: 10px; font-size: 12px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; min-height: 20px; word-break: break-all; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .card { background: #1e293b; border-radius: 10px; padding: 12px 14px; border: 1px solid #273549; }
+  .card b { display: block; font-size: 18px; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card span { color: #94a3b8; font-size: 12px; }
+  .snap-box { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 22px; }
+  .snap-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13px; color: #cbd5e1; }
+  .snap-box img { width: 100%; max-height: 440px; object-fit: contain; border-radius: 8px; border: 1px solid #334155; background: #000; display: block; }
+  h2 { font-size: 18px; color: #f8fafc; margin: 26px 0 10px; }
+  ol, ul { padding-left: 20px; color: #cbd5e1; }
+  li { margin-bottom: 8px; }
+  .cta-bar { margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.1)); border: 1px solid rgba(245, 158, 11, 0.35); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .cta-bar p { margin: 0; color: #e2e8f0; font-size: 13px; }
+  .cta-bar a.cta-btn { display: inline-block; padding: 8px 16px; border-radius: 8px; background: #f59e0b; color: #090c13; font-weight: 700; font-size: 13px; }
+  .cta-bar a.cta-btn:hover { text-decoration: none; background: #fbbf24; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .links a { color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="/"><img src="/logo.png" alt="胜面AI"><span>胜面AI 免费工具</span></a>
+    <nav class="nav">
+      <a href="/">官网首页</a>
+      <a href="/tools/focus-monitor.html">切屏检测工具</a>
+      <a href="/tools/mic-test.html">麦克风测试</a>
+      <a href="/stealth-interview/">防录屏隐身说明</a>
+      <a href="/download/">下载客户端</a>
+    </nav>
+  </header>
+
+  <h1>在线屏幕共享与隐身检测工具</h1>
+  <p class="hint">调用浏览器原生 <code>getDisplayMedia</code> 选择本机屏幕或窗口进行实时共享预览。用于视频面试前 10 秒检查浏览器屏幕录制权限、共享分辨率，并亲眼验证桌面隐身悬浮窗在对方共享视角中是否完全不可见。所有画面仅在浏览器本地播放，绝不上传服务器。</p>
+
+  <div id="status" class="status">尚未共享 · 点击下方「开始屏幕共享」，建议在弹窗中选择「整个屏幕」进行检测</div>
+
+  <div class="controls">
+    <button id="btn-start" class="primary">开始屏幕共享</button>
+    <button id="btn-switch" disabled>切换共享源</button>
+    <button id="btn-snap" disabled>定格抓拍当前画面</button>
+    <button id="btn-stop" class="danger" disabled>停止共享</button>
+  </div>
+
+  <section class="stage-wrap" aria-label="屏幕共享预览区">
+    <div id="stage" class="stage">
+      <div class="live-badge"><span class="live-dot"></span><span>共享预览中 · 对方视角</span></div>
+      <div class="placeholder">
+        <strong>尚未共享 · 点击上方「开始屏幕共享」</strong>
+        <small>支持 Chrome / Edge / Safari / Firefox 桌面端，纯本地预览，不录制不上传</small>
+      </div>
+      <video id="preview" autoplay playsinline muted></video>
+    </div>
+    <div id="meta-line" class="meta-line">等待选择共享屏幕或窗口…</div>
+  </section>
+
+  <div class="grid">
+    <div class="card"><b id="val-surface">待检测</b><span>共享源类型 (displaySurface)</span></div>
+    <div class="card"><b id="val-res">--</b><span>捕获分辨率</span></div>
+    <div class="card"><b id="val-fps">--</b><span>实时帧率</span></div>
+    <div class="card"><b id="val-label" title="">--</b><span>视频轨名称</span></div>
+  </div>
+
+  <div class="snap-box" id="snap-box" hidden>
+    <div class="snap-head">
+      <strong id="snap-title">定格画面（仅存于本页内存，刷新即销毁）</strong>
+      <button id="btn-clear-snap" type="button">清除抓拍</button>
+    </div>
+    <img id="snap-img" alt="屏幕共享定格画面">
+  </div>
+
+  <h2>如何用本工具验证「共享屏幕隐身」？</h2>
+  <ol>
+    <li>先打开 <a href="/download/">胜面AI 桌面客户端</a>，进入悬浮提词窗并确认已开启「防录屏隐身保护」。</li>
+    <li>点击本页上方「<strong>开始屏幕共享</strong>」，在浏览器弹窗中切换到「<strong>整个屏幕</strong>」并共享当前显示器。</li>
+    <li>将胜面AI悬浮窗拖到屏幕中央，点击「<strong>定格抓拍当前画面</strong>」或直接观察预览框：如果你眼睛能看到悬浮窗，而预览/定格画面里<strong>完全看不见它</strong>，即表示隐身生效（腾讯会议 / Zoom / 飞书 / 钉钉共享整屏同样不可见）。</li>
+  </ol>
+
+  <h2>常见问题排查</h2>
+  <ul>
+    <li><strong>点击后提示权限被拒绝（macOS）</strong>：前往「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」，勾选当前浏览器后重启浏览器即可。</li>
+    <li><strong>浏览器提示不支持 <code>getDisplayMedia</code></strong>：手机浏览器与部分应用内置 WebView 不支持屏幕共享，请使用电脑版 Chrome 或 Edge 打开本页。</li>
+    <li><strong>预览框里出现“无限画中画套娃”</strong>：这是共享了包含本页的整个屏幕的正常现象；点击「<strong>定格抓拍当前画面</strong>」或将浏览器移到另一块屏幕即可清晰查看细节。</li>
+    <li><strong>更多考前自测工具</strong>：搭配使用<a href="/tools/focus-monitor.html">切屏检测自测工具</a>与<a href="/tools/mic-test.html">在线麦克风收音测试</a>，考前 1 分钟全链路排查。</li>
+  </ul>
+
+  <div class="cta-bar">
+    <p><strong>还没体验防录屏隐身悬浮窗？</strong> 胜面AI 桌面端原生调用系统级画面排除接口，支持实时语音提词与在线笔试秒解。</p>
+    <a class="cta-btn" href="/download/">免费下载桌面端 →</a>
+  </div>
+
+  <footer>
+    <div class="links">
+      <a href="/">胜面AI官网</a>
+      <a href="/tools/focus-monitor.html">切屏检测工具</a>
+      <a href="/tools/mic-test.html">麦克风测试工具</a>
+      <a href="/stealth-interview/">隐身防录屏方案</a>
+      <a href="/meeting-interview/">视频会议实测</a>
+      <a href="/ai-interview/">实时面试提词</a>
+      <a href="/download/">客户端下载</a>
+    </div>
+    <div>© 2026 胜面AI (WinRound) · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">鄂ICP备2026050086号-1</a></div>
+  </footer>
+</main>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const video = $('preview');
+  const stage = $('stage');
+  const statusEl = $('status');
+  const metaLine = $('meta-line');
+  const btnStart = $('btn-start');
+  const btnSwitch = $('btn-switch');
+  const btnSnap = $('btn-snap');
+  const btnStop = $('btn-stop');
+
+  let activeStream = null;
+
+  const SURFACE_MAP = {
+    monitor: '整个屏幕',
+    window: '单个窗口',
+    browser: '浏览器标签页',
+    application: '应用窗口'
+  };
+
+  function setStatus(text, cls) {
+    statusEl.className = 'status' + (cls ? ' ' + cls : '');
+    statusEl.textContent = text;
+  }
+
+  function updateMetrics(track) {
+    if (!track) return;
+    const settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+    const w = video.videoWidth || settings.width || 0;
+    const h = video.videoHeight || settings.height || 0;
+    const rawSurface = settings.displaySurface || '';
+    const surfaceText = SURFACE_MAP[rawSurface] || (rawSurface || '未知来源');
+    const fps = settings.frameRate ? `${Math.round(settings.frameRate)} fps` : '--';
+    const label = track.label || '已共享画面';
+
+    $('val-surface').textContent = surfaceText;
+    $('val-res').textContent = (w && h) ? `${w} × ${h}` : '--';
+    $('val-fps').textContent = fps;
+    $('val-label').textContent = label;
+    $('val-label').title = label;
+
+    const resPart = (w && h) ? `${w}×${h}` : '分辨率获取中';
+    metaLine.textContent = `${label} · ${resPart} · 类型: ${rawSurface || surfaceText}`;
+
+    if (rawSurface && rawSurface !== 'monitor') {
+      setStatus(`正在共享「${surfaceText}」· 如需测试桌面悬浮窗隐身效果，建议点击「切换共享源」并选择「整个屏幕」`, 'warn');
+    } else {
+      setStatus(`正在共享「${surfaceText}」· 预览框中显示的即对方看到的真实画面（纯本地播放）`, 'ok');
+    }
+  }
+
+  function stopShare(silent) {
+    if (activeStream) {
+      activeStream.getTracks().forEach((t) => {
+        t.onended = null;
+        try { t.stop(); } catch (_) {}
+      });
+      activeStream = null;
+    }
+    video.srcObject = null;
+    stage.classList.remove('active');
+    btnStart.disabled = false;
+    btnSwitch.disabled = true;
+    btnSnap.disabled = true;
+    btnStop.disabled = true;
+    $('val-surface').textContent = '待检测';
+    $('val-res').textContent = '--';
+    $('val-fps').textContent = '--';
+    $('val-label').textContent = '--';
+    $('val-label').title = '';
+    metaLine.textContent = '尚未共享 · 点击上方「开始屏幕共享」开始预览';
+    if (!silent) {
+      setStatus('已停止屏幕共享，可随时重新开始检测');
+    }
+  }
+
+  function formatError(err) {
+    if (!err) return '用户取消或共享失败';
+    if (err.name === 'NotAllowedError') {
+      return '共享已取消或权限被拒绝：若在 macOS 上未弹出选择器，请在「系统设置 → 隐私与安全性 → 屏幕录制」中勾选当前浏览器。';
+    }
+    if (err.name === 'NotFoundError') {
+      return '未找到可共享的屏幕或窗口源。';
+    }
+    if (err.name === 'NotSupportedError' || err.name === 'TypeError') {
+      return '当前浏览器环境不支持 getDisplayMedia 屏幕共享，请使用电脑版 Chrome / Edge / Safari 打开。';
+    }
+    return `共享失败：${err.message || err.name || '请检查浏览器权限'}`;
+  }
+
+  async function startShare() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+      setStatus('当前浏览器不支持 getDisplayMedia 屏幕共享，请改用电脑版 Chrome 或 Edge（HTTPS 环境）打开。', 'bad');
+      return;
+    }
+
+    let nextStream = null;
+    try {
+      nextStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    } catch (err) {
+      setStatus(formatError(err), 'bad');
+      return;
+    }
+
+    // Release previous stream only after the user picked a new one
+    if (activeStream) {
+      activeStream.getTracks().forEach((t) => {
+        t.onended = null;
+        try { t.stop(); } catch (_) {}
+      });
+    }
+    activeStream = nextStream;
+    const videoTrack = activeStream.getVideoTracks()[0];
+    if (!videoTrack) {
+      stopShare(true);
+      setStatus('未获取到有效视频轨，请重试。', 'bad');
+      return;
+    }
+
+    videoTrack.onended = () => stopShare(false);
+    video.srcObject = activeStream;
+    stage.classList.add('active');
+    btnStart.disabled = true;
+    btnSwitch.disabled = false;
+    btnSnap.disabled = false;
+    btnStop.disabled = false;
+
+    try { await video.play(); } catch (_) {}
+    updateMetrics(videoTrack);
+  }
+
+  video.addEventListener('loadedmetadata', () => {
+    const track = activeStream && activeStream.getVideoTracks()[0];
+    if (track) updateMetrics(track);
+  });
+  video.addEventListener('resize', () => {
+    const track = activeStream && activeStream.getVideoTracks()[0];
+    if (track) updateMetrics(track);
+  });
+
+  btnStart.addEventListener('click', startShare);
+  btnSwitch.addEventListener('click', startShare);
+  btnStop.addEventListener('click', () => stopShare(false));
+
+  btnSnap.addEventListener('click', () => {
+    if (!activeStream || !video.videoWidth || !video.videoHeight) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    $('snap-img').src = canvas.toDataURL('image/png');
+    const now = new Date().toTimeString().slice(0, 8);
+    $('snap-title').textContent = `定格画面（${now} · ${canvas.width}×${canvas.height} · 仅存于本页内存，刷新即销毁）`;
+    $('snap-box').hidden = false;
+    $('snap-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('btn-clear-snap').addEventListener('click', () => {
+    $('snap-img').removeAttribute('src');
+    $('snap-box').hidden = true;
+  });
+
+  window.addEventListener('pagehide', () => stopShare(true));
+  window.addEventListener('beforeunload', () => stopShare(true));
+
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+    setStatus('提示：当前浏览器不支持 getDisplayMedia 屏幕共享，请使用电脑版 Chrome / Edge 打开本页。', 'warn');
+  }
+})();
+</script>
+</body>
+</html>

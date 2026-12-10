@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线麦克风测试工具：面试前检测收音音量、底噪与回放 - 胜面AI</title>
+<meta name="description" content="免费在线麦克风测试工具：面试与视频会议前 10 秒检测麦克风收音是否正常、实时分贝电平与波形显示、环境底噪评估及 5 秒录音回放，纯浏览器本地运行不上传任何音频数据。">
+<meta name="keywords" content="在线麦克风测试, 麦克风检测工具, 面试麦克风测试, 腾讯会议麦克风测试, 录音测试网页版, 胜面AI">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://winoffer.top/tools/mic-test.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://winoffer.top/tools/mic-test.html">
+<meta property="og:title" content="在线麦克风测试工具：面试前检测收音音量与回放 - 胜面AI">
+<meta property="og:description" content="免安装免费在线麦克风检测：实时波形、音量分贝条、底噪判断与录音回放，所有音频仅在浏览器本地处理。">
+<meta property="og:image" content="https://winoffer.top/logo.png">
+<meta property="og:site_name" content="胜面AI">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "胜面AI 在线麦克风测试工具",
+    "url": "https://winoffer.top/tools/mic-test.html",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web, Windows, macOS, iOS, Android",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "description": "免费在线麦克风检测工具，用于视频面试和电话面试前测试麦克风收音音量、环境底噪和录音回放。"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "胜面AI首页", "item": "https://winoffer.top/" },
+      { "@type": "ListItem", "position": 2, "name": "在线麦克风测试工具", "item": "https://winoffer.top/tools/mic-test.html" }
+    ]
+  }
+]
+</script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 14px/1.65 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #0f172a; color: #e2e8f0; }
+  a { color: #f59e0b; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+  header a.brand { color: #f8fafc; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+  header a.brand img { width: 24px; height: 24px; border-radius: 6px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
+  .nav a { color: #94a3b8; }
+  h1 { font-size: 24px; margin: 0 0 6px; color: #f8fafc; }
+  p.hint { margin: 0 0 18px; color: #94a3b8; }
+  .status { padding: 12px 16px; border-radius: 10px; font-size: 15px; font-weight: 700; margin-bottom: 16px; background: #1e293b; color: #cbd5e1; }
+  .status.ok { background: #064e3b; color: #6ee7b7; }
+  .status.warn { background: #78350f; color: #fde68a; }
+  .status.bad { background: #7f1d1d; color: #fecaca; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  button, select { font: inherit; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; padding: 8px 14px; }
+  button { cursor: pointer; font-weight: 600; }
+  button.primary { background: #f59e0b; color: #090c13; border-color: #f59e0b; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .meter-wrap { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  canvas { width: 100%; height: 120px; display: block; border-radius: 8px; background: #090c13; }
+  .bar-bg { height: 12px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 12px; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444); transition: width 60ms linear; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .card { background: #1e293b; border-radius: 10px; padding: 12px 14px; }
+  .card b { display: block; font-size: 22px; color: #f8fafc; }
+  .card span { color: #94a3b8; font-size: 12px; }
+  .playback { background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; margin-bottom: 24px; }
+  .playback audio { width: 100%; margin-top: 8px; }
+  h2 { font-size: 18px; color: #f8fafc; margin: 26px 0 10px; }
+  ul { padding-left: 20px; color: #cbd5e1; }
+  li { margin-bottom: 6px; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .links a { color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="/"><img src="/logo.png" alt="胜面AI"><span>胜面AI 免费工具</span></a>
+    <nav class="nav">
+      <a href="/">官网首页</a>
+      <a href="/tools/focus-monitor.html">切屏检测工具</a>
+      <a href="/tools/screen-share.html">屏幕共享检测</a>
+      <a href="/phone-interview/">电话面试监听</a>
+      <a href="/ai-interview/">实时面试提词</a>
+      <a href="/download/">下载客户端</a>
+    </nav>
+  </header>
+
+  <h1>在线麦克风与收音音量测试工具</h1>
+  <p class="hint">视频面试或电话免提面试前，10 秒检测麦克风能否正常收音、音量是否过小或爆音，并支持录制 5 秒音频即时回放。所有处理完全在浏览器本地完成，不会上传任何录音。</p>
+
+  <div id="status" class="status">点击下方「开始检测麦克风」并允许浏览器麦克风权限</div>
+
+  <div class="controls">
+    <button id="btn-start" class="primary">开始检测麦克风</button>
+    <button id="btn-stop" disabled>停止检测</button>
+    <button id="btn-rec" disabled>录制 5 秒试听回放</button>
+    <select id="device-select" aria-label="选择麦克风设备"><option value="">默认麦克风</option></select>
+  </div>
+
+  <div class="meter-wrap">
+    <canvas id="wave" width="800" height="120"></canvas>
+    <div class="bar-bg"><div id="bar" class="bar-fill"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><b id="val-lvl">0%</b><span>实时音量强度</span></div>
+    <div class="card"><b id="val-peak">0%</b><span>峰值音量（建议 35%–85%）</span></div>
+    <div class="card"><b id="val-rate">--</b><span>设备采样率</span></div>
+    <div class="card"><b id="val-diag">待检测</b><span>面试收音诊断</span></div>
+  </div>
+
+  <div class="playback" id="playback-box" hidden>
+    <strong>试听录音回放（仅存于本页内存，刷新即销毁）：</strong>
+    <audio id="audio-out" controls></audio>
+  </div>
+
+  <h2>面试前麦克风排查建议</h2>
+  <ul>
+    <li><strong>说话时音量低于 15%</strong>：检查系统「声音设置 → 输入音量」是否拉低，或确认没有选错成外接显示器/虚拟麦克风。</li>
+    <li><strong>不说话时音量长期超过 20%</strong>：说明风扇、空调或键盘底噪偏大，建议关闭电扇或改用指向性耳麦。</li>
+    <li><strong>电话/外放面试听不清对方</strong>：将手机开免提放在电脑麦克风 20–30 cm 处，并配合<a href="/phone-interview/">胜面AI 电话面试监听</a>的声纹区分功能过滤自己说话声。</li>
+    <li><strong>在线笔试还需防切屏检测</strong>：考前可顺手使用<a href="/tools/focus-monitor.html">胜面免费切屏检测自测工具</a>。</li>
+  </ul>
+
+  <footer>
+    <div class="links">
+      <a href="/">胜面AI官网</a>
+      <a href="/tools/focus-monitor.html">切屏检测工具</a>
+      <a href="/tools/screen-share.html">屏幕共享检测</a>
+      <a href="/ai-interview/">实时面试提词</a>
+      <a href="/phone-interview/">电话面试监听</a>
+      <a href="/dual-camera/">双机位面试方案</a>
+      <a href="/meeting-interview/">视频会议实测</a>
+      <a href="/download/">客户端下载</a>
+    </div>
+    <div>© 2026 胜面AI (WinRound) · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">鄂ICP备2026050086号-1</a></div>
+  </footer>
+</main>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let stream = null, ctx = null, analyser = null, rafId = 0, peak = 0;
+
+  async function refreshDevices() {
+    try {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+      const sel = $('device-select');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      devices.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = d.label || `麦克风 ${i + 1}`;
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    } catch (_) {}
+  }
+
+  function stopMic() {
+    cancelAnimationFrame(rafId);
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (ctx) { ctx.close().catch(() => {}); ctx = null; }
+    $('btn-start').disabled = false;
+    $('btn-stop').disabled = true;
+    $('btn-rec').disabled = true;
+    $('bar').style.width = '0%';
+    $('val-lvl').textContent = '0%';
+  }
+
+  async function startMic() {
+    stopMic();
+    peak = 0;
+    const status = $('status');
+    try {
+      const deviceId = $('device-select').value;
+      const audio = deviceId ? { deviceId: { exact: deviceId } } : true;
+      stream = await navigator.mediaDevices.getUserMedia({ audio });
+      await refreshDevices();
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      src.connect(analyser);
+
+      $('val-rate').textContent = `${ctx.sampleRate} Hz`;
+      status.className = 'status ok';
+      status.textContent = '麦克风已连接！请正常语速说一句话，观察下方波形与音量条';
+      $('btn-start').disabled = true;
+      $('btn-stop').disabled = false;
+      $('btn-rec').disabled = false;
+
+      const canvas = $('wave');
+      const c2d = canvas.getContext('2d');
+      const data = new Uint8Array(analyser.fftSize);
+
+      function draw() {
+        rafId = requestAnimationFrame(draw);
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        const pct = Math.min(100, Math.round(rms * 280));
+        if (pct > peak) peak = pct;
+
+        $('val-lvl').textContent = `${pct}%`;
+        $('val-peak').textContent = `${peak}%`;
+        $('bar').style.width = `${pct}%`;
+        if (peak >= 95) {
+          $('val-diag').textContent = '偏大/可能爆音';
+        } else if (peak >= 25) {
+          $('val-diag').textContent = '收音清晰正常';
+        } else if (peak >= 5) {
+          $('val-diag').textContent = '音量偏小';
+        } else {
+          $('val-diag').textContent = '未检测到声音';
+        }
+
+        c2d.fillStyle = '#090c13';
+        c2d.fillRect(0, 0, canvas.width, canvas.height);
+        c2d.lineWidth = 2;
+        c2d.strokeStyle = '#f59e0b';
+        c2d.beginPath();
+        const slice = canvas.width / data.length;
+        for (let i = 0; i < data.length; i++) {
+          const y = (data[i] / 255) * canvas.height;
+          if (i === 0) c2d.moveTo(0, y);
+          else c2d.lineTo(i * slice, y);
+        }
+        c2d.stroke();
+      }
+      draw();
+    } catch (err) {
+      status.className = 'status bad';
+      status.textContent = `无法打开麦克风：${err && err.message ? err.message : '请检查浏览器权限与系统输入设备'}`;
+    }
+  }
+
+  $('btn-start').addEventListener('click', startMic);
+  $('btn-stop').addEventListener('click', () => {
+    stopMic();
+    const s = $('status');
+    s.className = 'status';
+    s.textContent = '已停止检测，可随时重新开始';
+  });
+  $('device-select').addEventListener('change', () => { if (stream) startMic(); });
+
+  $('btn-rec').addEventListener('click', () => {
+    if (!stream || typeof MediaRecorder === 'undefined') return;
+    const btn = $('btn-rec');
+    btn.disabled = true;
+    btn.textContent = '正在录制 5 秒...';
+    const chunks = [];
+    const rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      $('audio-out').src = URL.createObjectURL(blob);
+      $('playback-box').hidden = false;
+      btn.disabled = false;
+      btn.textContent = '重新录制 5 秒试听';
+    };
+    rec.start();
+    setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 5000);
+  });
+})();
+</script>
+</body>
+</html>
