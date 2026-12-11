@@ -2,7 +2,7 @@
 
 一组面向校招 / 社招求职者的**免费、免安装、纯浏览器本地运行**的考前环境自测工具，用于远程视频面试（腾讯会议 / Zoom / 飞书 / Teams）与在线笔试（牛客 / 赛码 / LeetCode）开考前的快速排障。
 
-> 所有检测均在本地浏览器完成，**不上传任何音频、视频或屏幕画面**。工具由 [胜面AI](https://winoffer.top/) 开源维护。
+> 所有检测均在本地浏览器完成，**不上传任何音频、视频或屏幕画面**。工具由 **[胜面AI](https://winoffer.top/)**（新一代 [面试AI助手](https://winoffer.top/ai-interview/) & [笔试AI助手](https://winoffer.top/exam-helper/)）开源维护。
 
 ## 在线工具列表
 
@@ -17,11 +17,13 @@
 1. **网络与收音**：用麦克风测试工具录 5 秒回放，确认峰值音量处于 35%–85%，无风扇/键盘强底噪；
 2. **共享屏幕检查**：用共享屏幕测试工具预览整个屏幕或单窗口画面，关闭聊天弹窗与系统通知；
 3. **防切屏验证**：打开切屏检测工具并进入全屏，测试常用操作是否会导致失焦计数增加；
-4. **双机位视角复核**：涉及双机位监考时，参考 [双机位面试与笔试摆放方案](https://winoffer.top/dual-camera/) 实测第二机位广角视野。
+4. **双机位视角复核**：遇到双机位监考时，参考 [双机位笔试与双机位面试方案](https://winoffer.top/dual-camera/)（含 45°/90° 光学盲区原理图）实测第二机位广角视野。
 
-## 相关技术文档与资源
+## 相关工具与实测文档
 
-- [胜面AI官网（WinRound）](https://winoffer.top/) — 实时面试提词、电话面试监听与英文面试翻译
-- [主流视频会议软件共享屏幕实测（腾讯会议 / Zoom / 飞书 / 钉钉）](https://winoffer.top/meeting-interview/)
-- [主流在线笔试平台兼容性速查（牛客 / 赛码 / LeetCode / 易考）](https://winoffer.top/exam-platforms/)
-- [2026 求职面试与笔试实战博客](https://winoffer.top/blog/)
+- **[胜面AI 官网](https://winoffer.top/)** — 远程求职全流程智能辅助平台
+- **[面试AI助手](https://winoffer.top/ai-interview/)** — 腾讯会议 / Zoom / 飞书免虚拟声卡实时转写与简历定制提词
+- **[笔试AI助手](https://winoffer.top/exam-helper/)** — 算法编程题、选择题、SQL 截屏解析与鼠标画圈 0 按键截屏
+- **[双机位笔试方案](https://winoffer.top/dual-camera/)** — 跨网手机副屏、老板键隐藏与单耳耳机语音盲听
+- **[主流视频会议共享屏幕隐身实测](https://winoffer.top/meeting-interview/)** — 腾讯会议 / Zoom / 飞书 / 钉钉专项设置
+- **[牛客 / 赛码 / LeetCode / 易考笔试平台实测](https://winoffer.top/exam-platforms/)** — 防切屏与截屏兼容性速查
